@@ -2,14 +2,6 @@
   "cleanUrls": true,
   "headers": [
     {
-      "source": "/download/(.*)\\.exe",
-      "headers": [
-        { "key": "Content-Type", "value": "application/vnd.microsoft.portable-executable" },
-        { "key": "Content-Disposition", "value": "attachment; filename=\"StreamChat.exe\"" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
-    },
-    {
       "source": "/img/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
     },
