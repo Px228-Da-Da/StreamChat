@@ -4,7 +4,7 @@
 
 > Один файл `StreamChat.exe` (~22 МБ). Установка не нужна, администратором запускать не нужно. Работает на Windows 10/11.
 >
-> **[Скачать последнюю версию](https://github.com/Px228-Da-Da/StreamChat/releases/latest/download/StreamChat.exe)** · [все версии](https://github.com/Px228-Da-Da/StreamChat/releases)
+> **[Скачать последнюю версию](https://github.com/Px228-Da-Da/StreamChat/releases/latest/download/StreamChat.exe)** · [все версии](https://github.com/Px228-Da-Da/StreamChat/releases) · [сайт](https://streamchat-nine.vercel.app)
 
 ---
 
