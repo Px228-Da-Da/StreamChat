@@ -169,6 +169,11 @@ td:first-child { color: #c9c9d1; }
 .bar i.us { background: var(--green); min-width: 14px; }
 .nb-bars .small { margin: 4px 0 0; }
 .perf-h { font-size: 20px; margin-bottom: 16px; }
+.feat-h { margin-top: 48px; margin-bottom: 8px; }
+.feat-lead { color: var(--dim); margin: 0 0 18px; max-width: 760px; }
+.feat-table td:nth-child(2) { color: var(--dim); font-weight: 400; white-space: normal; font-size: 14.5px; }
+.feat-table tr.total td { background: rgba(46, 194, 126, .07); color: var(--text); }
+.feat-table tr.total td:nth-child(2) { color: var(--text); }
 @media (max-width: 960px) { .nobrowser { grid-template-columns: 1fr; gap: 28px; } }
 
 .cmp th.us, .cmp td.us { background: rgba(145, 70, 255, .07); }
