@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamChat — чат Twitch, озвучка, алерты и бот в одном лёгком окне</title>
+<meta name="description" content="Бесплатная программа для стримеров Twitch: чат, озвучка без лимита, алерты донатов и фолловов в OBS по одной ссылке, бот, автокатегория, фильтр, анонсы в Telegram и Discord. 22 МБ, без установки, открытый код.">
+<meta property="og:title" content="StreamChat — всё для стрима на Twitch в одном окне">
+<meta property="og:description" content="Чат, озвучка без лимита, алерты в OBS, бот, автокатегория и анонсы. Бесплатно, 22 МБ, открытый код.">
+<meta property="og:image" content="img/chat.png">
+<meta name="theme-color" content="#0e0e12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="logo"></span>StreamChat</a>
+    <nav class="links">
+      <a href="#features">Возможности</a>
+      <a href="#trust">Безопасность</a>
+      <a href="#compare">Сравнение</a>
+      <a href="#faq">Вопросы</a>
+      <a href="https://github.com/Px228-Da-Da/StreamChat" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn btn-sm" href="#download">Скачать</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ первый экран -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <span class="pill">Для стримеров Twitch · Windows 10/11</span>
+      <h1>Чат, озвучка, алерты и бот —<br><span class="grad">в одном лёгком окне</span></h1>
+      <p class="lead">StreamChat заменяет пачку вкладок и виджетов: чат Twitch, озвучку нейроголосами без лимита, алерты донатов и фолловов в OBS по одной ссылке, бота с наградами за баллы, автосмену категории и анонсы эфира в Telegram и Discord.</p>
+      <div class="cta">
+        <a class="btn btn-lg" href="https://github.com/Px228-Da-Da/StreamChat/releases/latest/download/StreamChat.exe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Скачать для Windows
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#features">Что умеет</a>
+      </div>
+      <ul class="facts">
+        <li><b>Бесплатно</b> навсегда</li>
+        <li><b>22 МБ</b>, без установки</li>
+        <li><a href="https://github.com/Px228-Da-Da/StreamChat" target="_blank" rel="noopener"><b>Открытый</b> код</a></li>
+      </ul>
+    </div>
+    <div class="hero-shot">
+      <img class="shot main" src="img/chat.png" alt="Окно StreamChat: чат Twitch с подписками, рейдами и битсами" width="619" height="872">
+      <img class="shot back" src="img/emotes.png" alt="" aria-hidden="true" width="619" height="872">
+    </div>
+  </div>
+</section>
+
+<!-- ============ цифры -->
+<section class="stats">
+  <div class="wrap stats-in">
+    <div><b>~95 МБ</b><span>памяти — без браузера внутри</span></div>
+    <div><b>~0%</b><span>процессора в простое</span></div>
+    <div><b>0,1 с</b><span>до открытия окна</span></div>
+    <div><b>∞</b><span>сообщений озвучки — без лимита</span></div>
+  </div>
+</section>
+
+<!-- ============ возможности: крупно -->
+<section id="features" class="features">
+  <div class="wrap">
+    <h2>Всё, что нужно на стриме</h2>
+    <p class="sub">Одна программа вместо чата в браузере, виджетов DonationAlerts, отдельной озвучки, бота и ручной смены категории.</p>
+
+    <div class="feat">
+      <div class="feat-text">
+        <h3>Чат, в котором видно главное</h3>
+        <p>Значки и смайлы Twitch, ответы с цитатой. Подписки, продления, подарки, рейды, битсы и объявления — цветными карточками, новички в чате подсвечены. Окно можно держать поверх игры.</p>
+        <ul class="ticks">
+          <li>Клик по нику — карточка зрителя: возраст аккаунта, сколько фолловит, личная заметка</li>
+          <li>Ответить, удалить, таймаут, бан — в один клик</li>
+          <li>Свой голос озвучки для любого зрителя</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/card.png" alt="Карточка зрителя с заметкой и кнопками модерации" loading="lazy" width="619" height="872">
+    </div>
+
+    <div class="feat rev">
+      <div class="feat-text">
+        <h3>Алерты в OBS — одной ссылкой</h3>
+        <p>Один источник «Браузер» в OBS заменяет виджеты DonationAlerts, Donatik и фолловов. Донаты, фолловы, подписки, рейды, битсы, награды — со своими картинками, гифками и звуками.</p>
+        <ul class="ticks">
+          <li>Пороги донатов: «от 500 ₴», «ровно 100 ₽», любая валюта</li>
+          <li>Расположение блоков — мышкой прямо в программе, в OBS меняется сразу</li>
+          <li>Полоска сбора на цель, донаты прибавляются сами</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/overlay.png" alt="Редактор расположения оверлея на макете экрана 1920×1080" loading="lazy" width="619" height="872">
+    </div>
+
+    <div class="feat">
+      <div class="feat-text">
+        <h3>Анонсы эфира в Telegram и Discord</h3>
+        <p>Запустили стрим — в ваш канал сам уходит пост с кадром эфира, названием, игрой и кнопкой «Смотреть». Сменили игру — пост обновится. Закончили — заменится на «эфир окончен».</p>
+        <ul class="ticks">
+          <li>Настройка по шагам: видно, что готово, а что осталось</li>
+          <li>Премиум-эмодзи Telegram в постах</li>
+          <li>Итоги эфира в личку: пик зрителей, чат, фолловеры, донаты</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/announce.png" alt="Настройка анонсов по шагам" loading="lazy" width="619" height="872">
+    </div>
+
+    <div class="feat rev">
+      <div class="feat-text">
+        <h3>Понятно с первого запуска</h3>
+        <p>Знакомство за пару минут: вход в Twitch, выбор канала, ссылка для OBS с тестовым алертом и подключение донатов. Потом — короткий тур по окну. Никаких «создайте приложение разработчика и вставьте Client ID».</p>
+        <ul class="ticks">
+          <li>Настройки — список разделов с состоянием каждого</li>
+          <li>Пароль от Twitch программа не видит — вход по коду на twitch.tv</li>
+        </ul>
+      </div>
+      <img class="shot" src="img/welcome.png" alt="Экран знакомства при первом запуске" loading="lazy" width="619" height="872">
+    </div>
+
+    <!-- ============ возможности: сеткой -->
+    <div class="grid">
+      <article class="card">
+        <i class="ic">🔊</i>
+        <h4>Озвучка без лимита</h4>
+        <p>Нейроголоса Microsoft Edge: русские, украинские, английские. Ники, ссылки, смайлы и команды — по вашим правилам. Список тех, кого не читать.</p>
+      </article>
+      <article class="card">
+        <i class="ic">💸</i>
+        <h4>Донаты</h4>
+        <p>DonationAlerts в один клик и Donatik.ua. Донат — в чат, в OBS и вслух: «100 гривен» с правильным окончанием. Тестовый донат для проверки.</p>
+      </article>
+      <article class="card">
+        <i class="ic">🤖</i>
+        <h4>Бот</h4>
+        <p>Команды с перезарядкой, таймеры «раз в N минут», реакции на донаты по сумме и словам.</p>
+      </article>
+      <article class="card">
+        <i class="ic">🎁</i>
+        <h4>Награды за баллы</h4>
+        <p>Ответ в чат, озвучка и запуск программ: «не трогать клаву 2 минуты» запускает ваш скрипт AutoHotkey.</p>
+      </article>
+      <article class="card">
+        <i class="ic">🎮</i>
+        <h4>Автокатегория</h4>
+        <p>Запустили игру — на Twitch её категория. Закрыли — «Общение». Steam, Epic и Riot находятся сами.</p>
+      </article>
+      <article class="card">
+        <i class="ic">🛡️</i>
+        <h4>Фильтр чата</h4>
+        <p>Запрещённые слова (ловит «п.и.д.о.р» и латиницу), ссылки с белым списком. Скрыть, удалить, таймаут или бан.</p>
+      </article>
+      <article class="card">
+        <i class="ic">😀</i>
+        <h4>Смайлы</h4>
+        <p>Панель смайлов с поиском: недавние, смайлы канала, ваши подписки и глобальные.</p>
+      </article>
+      <article class="card">
+        <i class="ic">✏️</i>
+        <h4>Название и категория</h4>
+        <p>Меняйте название стрима, категорию и теги, не открывая Twitch. Список зрителей по ролям.</p>
+      </article>
+      <article class="card">
+        <i class="ic">⌨️</i>
+        <h4>Команды</h4>
+        <p><code>/ban</code> <code>/timeout</code> <code>/raid</code> <code>/shoutout</code> <code>/vip</code> <code>/mod</code> <code>/slow</code> <code>/announce</code> и другие — список по <code>/help</code>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ доверие -->
+<section id="trust" class="trust">
+  <div class="wrap">
+    <h2>Почему ей можно доверять</h2>
+    <p class="sub">Бесплатная программа из интернета — повод насторожиться. Поэтому всё открыто.</p>
+    <div class="grid trust-grid">
+      <article class="card">
+        <h4>📖 Открытый код</h4>
+        <p>Весь исходный код опубликован <a href="https://github.com/Px228-Da-Da/StreamChat" target="_blank" rel="noopener">на GitHub</a> под лицензией GPL-3.0. Exe собирается из него одной командой — проверить может каждый.</p>
+      </article>
+      <article class="card">
+        <h4>🔑 Пароли не видит</h4>
+        <p>Вход в Twitch и DonationAlerts — через их собственные сайты, по коду. Программа получает только токен доступа.</p>
+      </article>
+      <article class="card">
+        <h4>💻 Данные только у вас</h4>
+        <p>Настройки и ключи лежат в папке <code>%APPDATA%\StreamChatRS</code> на вашем ПК. Серверов у программы нет, статистика разработчику не уходит.</p>
+      </article>
+      <article class="card">
+        <h4>🌐 Только нужные сервисы</h4>
+        <p>Подключается к Twitch и только к тому, что вы сами включили: донаты, Telegram, Discord, голоса Edge.</p>
+      </article>
+      <article class="card">
+        <h4>🔒 Оверлей закрыт от сети</h4>
+        <p>Сервер для OBS слушает только ваш компьютер (127.0.0.1) и принимает команды только от страницы оверлея.</p>
+      </article>
+      <article class="card">
+        <h4>🚫 Ничего лишнего</h4>
+        <p>Без рекламы, майнеров, автозагрузки, служб и драйверов. Удалить — стереть exe и папку настроек.</p>
+      </article>
+    </div>
+
+    <details class="more">
+      <summary>Куда именно подключается программа</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Адрес</th><th>Зачем</th><th>Когда</th></tr></thead>
+          <tbody>
+            <tr><td>irc-ws.chat.twitch.tv, eventsub.wss.twitch.tv</td><td>чат и события канала</td><td>когда открыт канал</td></tr>
+            <tr><td>api.twitch.tv, id.twitch.tv</td><td>вход, статистика, модерация, категория, смайлы</td><td>после входа</td></tr>
+            <tr><td>static-cdn.jtvnw.net</td><td>значки, смайлы, аватарки</td><td>для показа чата</td></tr>
+            <tr><td>speech.platform.bing.com</td><td>голоса Microsoft Edge</td><td>если включена озвучка</td></tr>
+            <tr><td>donationalerts.com</td><td>донаты DonationAlerts</td><td>если подключено</td></tr>
+            <tr><td>api.donatik.ua</td><td>донаты Donatik</td><td>если подключено</td></tr>
+            <tr><td>api.telegram.org, серверы Telegram</td><td>анонсы и итоги</td><td>если подключено</td></tr>
+            <tr><td>discord.com</td><td>анонсы через вебхук</td><td>если добавлен вебхук</td></tr>
+            <tr><td>127.0.0.1:8766 (ваш ПК)</td><td>страница оверлея для OBS</td><td>если оверлей включён</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="note">
+      <b>Windows может показать «Windows защитила ваш компьютер».</b> Так бывает с любой программой без платной подписи разработчика (сотни долларов в год). Нажмите «Подробнее» → «Выполнить в любом случае». Сомневаетесь — проверьте файл на <a href="https://www.virustotal.com" target="_blank" rel="noopener">VirusTotal</a> или соберите exe сами из исходников.
+    </div>
+  </div>
+</section>
+
+<!-- ============ нагрузка -->
+<section class="perf">
+  <div class="wrap">
+    <h2>Внутри нет браузера — поэтому она почти ничего не ест</h2>
+    <div class="nobrowser">
+      <div class="nb-text">
+        <p>Многие программы для стримеров на самом деле являются сайтом в отдельном окне (Electron, WebView2). Вместе с ними запускается целый Chrome: несколько процессов, свой движок JavaScript и сотни мегабайт памяти. Всё это работает, пока вы играете.</p>
+        <p>StreamChat написан на <b>Rust</b> и рисует окно сам, через видеокарту, как это делают игры. Браузера, скриптов и лишних процессов в нём нет. Окно перерисовывается, только когда в чате что-то изменилось, и не чаще 60 раз в секунду.</p>
+        <ul class="ticks">
+          <li>Один процесс, один файл на 22 МБ</li>
+          <li>Не отнимает FPS в игре и кадры у OBS</li>
+          <li>Подходит для слабых ноутбуков и стрима с одного ПК</li>
+        </ul>
+      </div>
+      <div class="nb-bars">
+        <div class="bar-row">
+          <div class="bar-label"><span>StreamChat</span><b>~95 МБ</b></div>
+          <div class="bar"><i class="us" style="width:4.6%"></i></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>SatomiChat: минимум по требованиям в Steam</span><b>2 ГБ</b></div>
+          <div class="bar"><i style="width:100%"></i></div>
+        </div>
+        <p class="small">Оперативная память, в одном масштабе. Для SatomiChat указан минимум из системных требований на странице Steam, а не замер.</p>
+      </div>
+    </div>
+    <h3 class="perf-h">Замеры StreamChat</h3>
+    <div class="table-wrap">
+      <table class="perf-table">
+        <thead><tr><th>Ситуация</th><th>Процессор</th><th>Память</th></tr></thead>
+        <tbody>
+          <tr><td>Окно открыто, тихий чат</td><td>~0%</td><td>~95 МБ</td></tr>
+          <tr><td>Чат крупного стрима (60 тыс. зрителей)</td><td>~0,2%</td><td>~100 МБ</td></tr>
+          <tr><td>Прокрутка, движение мыши</td><td>~0,5%</td><td>~95 МБ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Замеры: ноутбук на Windows 11, экран 165 Гц, процент — от всего процессора.</p>
+  </div>
+</section>
+
+<!-- ============ сравнение -->
+<section id="compare" class="compare">
+  <div class="wrap">
+    <h2>StreamChat или SatomiChat?</h2>
+    <p class="sub"><a href="https://store.steampowered.com/app/4245350" target="_blank" rel="noopener">SatomiChat</a> — хорошая бесплатная программа со Steam с упором на мультистрим. Честное сравнение:</p>
+    <div class="table-wrap">
+      <table class="cmp">
+        <thead><tr><th></th><th class="us">StreamChat</th><th>SatomiChat</th></tr></thead>
+        <tbody>
+          <tr><td>Цена</td><td class="us">бесплатно, всё включено</td><td>бесплатно, Pro по подписке</td></tr>
+          <tr><td>Озвучка</td><td class="us"><b>без лимита</b></td><td>50 сообщений в день, 5000 в Pro</td></tr>
+          <tr><td>Платформы</td><td class="us">Twitch</td><td><b>Twitch, YouTube, TikTok, Kick, VK Video</b></td></tr>
+          <tr><td>Алерты донатов и фолловов в OBS</td><td class="us yes">свои правила, звуки, пороги, сбор на цель</td><td>донаты в ленте чата, виджет чата</td></tr>
+          <tr><td>Donatik.ua</td><td class="us yes">есть</td><td class="no">нет</td></tr>
+          <tr><td>Бот: команды и таймеры</td><td class="us yes">есть</td><td class="no">нет</td></tr>
+          <tr><td>Награды за баллы → запуск скриптов</td><td class="us yes">есть</td><td class="no">нет</td></tr>
+          <tr><td>Автосмена категории под игру</td><td class="us yes">есть</td><td class="no">нет</td></tr>
+          <tr><td>Анонсы в Telegram и Discord, итоги эфира</td><td class="us yes">есть</td><td class="no">нет</td></tr>
+          <tr><td>Темы окна, виджет чата, оверлей поверх игры</td><td class="us no">нет</td><td class="yes">есть</td></tr>
+          <tr><td>Требования</td><td class="us">~100 МБ ОЗУ, 22 МБ, без установки</td><td>от 2 ГБ ОЗУ, 250 МБ</td></tr>
+          <tr><td>Исходный код</td><td class="us yes">открыт</td><td class="no">закрыт</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="verdict">Стримите сразу на нескольких площадках — берите SatomiChat. Стримите на Twitch и хотите одной лёгкой программой заменить чат, озвучку, виджеты донатов, бота, автокатегорию и анонсы — берите StreamChat.</p>
+    <p class="small">Данные о SatomiChat — со страницы в Steam.</p>
+  </div>
+</section>
+
+<!-- ============ вопросы -->
+<section id="faq" class="faq">
+  <div class="wrap narrow">
+    <h2>Вопросы</h2>
+    <details><summary>Это правда бесплатно? В чём подвох?</summary><p>Бесплатно и без ограничений. Программа сделана стримером для себя и друзей. Рекламы, подписки и платных функций нет.</p></details>
+    <details><summary>Нужно ли что-то устанавливать?</summary><p>Нет. Скачайте exe и запустите — администратор не нужен. Для звуков в формате <code>.mov</code> в оверлее нужен <a href="https://ffmpeg.org" target="_blank" rel="noopener">ffmpeg</a>; mp3, ogg и wav работают и без него.</p></details>
+    <details><summary>Как подключить к OBS?</summary><p>В OBS: Источники → «+» → «Браузер», вставьте ссылку из программы (<code>http://127.0.0.1:8766/alerts</code>), ширина 1920, высота 1080. Нажмите «Тестовый алерт» — он появится в OBS.</p></details>
+    <details><summary>Озвучка работает без интернета?</summary><p>Нет: голоса Microsoft Edge работают онлайн. Зато они звучат естественно и без лимита сообщений.</p></details>
+    <details><summary>Можно стримить не на Twitch?</summary><p>Пока нет — программа сделана под Twitch и умеет с ним всё: модерацию, награды, категорию, рейды.</p></details>
+    <details><summary>Где хранятся мои токены и как всё удалить?</summary><p>В папке <code>%APPDATA%\StreamChatRS</code> (открывается кнопкой в ⚙ → Окно и чат). Никому не отправляйте <code>config.json</code> — в нём ключи. Чтобы удалить программу, сотрите exe и эту папку.</p></details>
+    <details><summary>Программа упала — что делать?</summary><p>Причина сохраняется в <code>%APPDATA%\StreamChatRS\crash.log</code> (без токенов). Пришлите его разработчику — так проще всего починить.</p></details>
+  </div>
+</section>
+
+<!-- ============ скачать -->
+<section id="download" class="download">
+  <div class="wrap narrow center">
+    <span class="logo big"></span>
+    <h2>Скачать StreamChat</h2>
+    <p class="sub">Windows 10/11 · 22 МБ · без установки</p>
+    <a class="btn btn-lg" href="https://github.com/Px228-Da-Da/StreamChat/releases/latest/download/StreamChat.exe">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Скачать StreamChat.exe
+    </a>
+    <p class="small">Запустите файл — программа сама проведёт по настройке за пару минут.<br><a href="https://github.com/Px228-Da-Da/StreamChat/releases" target="_blank" rel="noopener">Все версии</a> · <a href="https://github.com/Px228-Da-Da/StreamChat" target="_blank" rel="noopener">исходный код на GitHub</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span><span class="logo"></span> StreamChat</span>
+    <a href="https://github.com/Px228-Da-Da/StreamChat" target="_blank" rel="noopener">GitHub · GPL-3.0</a>
+    <span>Не связана с Twitch Interactive, Inc. Twitch — товарный знак его владельца.</span>
+  </div>
+</footer>
+
+</body>
+</html>

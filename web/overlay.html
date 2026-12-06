@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamChat — оверлей</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { font-family: 'Segoe UI', 'Inter', system-ui, sans-serif; color: #fff; }
+  /* холст 1920×1080: в OBS масштаб 1, в редакторе — вписан в окно */
+  #canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .block { position: absolute; box-sizing: border-box; }
+  /* ---------- оповещения ---------- */
+  .zone { display: flex; justify-content: center; align-items: flex-start; }
+  .alert { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; height: 100%;
+           animation: pop-in .55s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .alert.out { animation: pop-out .45s ease-in both; }
+  .alert .pic { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-end; }
+  .alert img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 20px rgba(0,0,0,.5)); }
+  .title { margin-top: calc(var(--u) * 2); font-size: calc(var(--u) * 8.5); font-weight: 800; line-height: 1.15;
+           text-shadow: 0 0 2px #000, 0 2px 8px rgba(0,0,0,.9), 0 0 24px rgba(0,0,0,.6); }
+  .title .hl { color: var(--accent, #ffb33a); }
+  .msg { margin-top: calc(var(--u) * 1.2); font-size: calc(var(--u) * 6); font-weight: 600; max-width: 100%; line-height: 1.3;
+         word-break: break-word; text-shadow: 0 0 2px #000, 0 2px 6px rgba(0,0,0,.95); }
+  @keyframes pop-in { from { opacity: 0; transform: scale(.6) translateY(-20px); } to { opacity: 1; transform: none; } }
+  @keyframes pop-out { to { opacity: 0; transform: scale(.85) translateY(-14px); } }
+  /* ---------- сбор на цель ---------- */
+  #goal { display: none; flex-direction: column; justify-content: center; gap: calc(var(--u) * 6); }
+  #goal.on { display: flex; }
+  #goal .gtop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+                font-size: calc(var(--u) * 26); font-weight: 800; text-shadow: 0 0 2px #000, 0 2px 6px rgba(0,0,0,.9); white-space: nowrap; }
+  #goal .gtitle { overflow: hidden; text-overflow: ellipsis; }
+  #goal .gsum { flex-shrink: 0; }
+  #goal .bar { position: relative; height: calc(var(--u) * 34); border-radius: 999px; background: rgba(10, 10, 14, .72);
+               border: 2px solid rgba(255,255,255,.18); overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+  #goal .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px;
+                background: linear-gradient(90deg, var(--gc, #9146ff), var(--gc2, #c9a6ff));
+                transition: width 1.2s cubic-bezier(.2, .9, .3, 1); }
+  #goal .fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+                       animation: shine 2.6s linear infinite; }
+  #goal .pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--u) * 20); font-weight: 800;
+               text-shadow: 0 0 2px #000, 0 1px 4px rgba(0,0,0,.9); }
+  #goal.bump .bar { animation: bump .6s ease; }
+  @keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes bump { 40% { transform: scale(1.04); } }
+  #status { position: fixed; left: 8px; bottom: 8px; font: 12px 'Segoe UI', sans-serif; color: #fff; background: rgba(0,0,0,.55);
+            padding: 4px 8px; border-radius: 6px; opacity: 0; transition: opacity .3s; z-index: 10; }
+  #status.show { opacity: 1; }
+
+  /* ---------- редактор ---------- */
+  body.edit { background: #15151a; }
+  body.edit #canvas { background: #2b3340 repeating-conic-gradient(#323a48 0 25%, #2b3340 0 50%) 0 0 / 60px 60px;
+                      box-shadow: 0 0 0 1px #555, 0 10px 40px rgba(0,0,0,.6); }
+  body.edit .block { outline: 3px dashed rgba(255,255,255,.55); outline-offset: -3px; cursor: move; user-select: none; }
+  body.edit .block:hover, body.edit .block.drag { outline-color: #ff3b3b; outline-style: solid; }
+  body.edit .block::before { content: attr(data-name); position: absolute; left: 0; top: -34px; background: #ff3b3b; color: #fff;
+                             font: 700 20px 'Segoe UI', sans-serif; padding: 3px 10px; border-radius: 6px 6px 0 0; }
+  body.edit .handle { position: absolute; width: 26px; height: 26px; background: #ff3b3b; border: 3px solid #fff; border-radius: 4px; z-index: 3; }
+  body.edit .h-se { right: -13px; bottom: -13px; cursor: nwse-resize; }
+  body.edit .h-nw { left: -13px; top: -13px; cursor: nwse-resize; }
+  body.edit .h-ne { right: -13px; top: -13px; cursor: nesw-resize; }
+  body.edit .h-sw { left: -13px; bottom: -13px; cursor: nesw-resize; }
+  body:not(.edit) .handle, body:not(.edit) #toolbar, body:not(.edit) .sample { display: none; }
+  body.edit #goal { display: flex; }
+  body.edit #goal:not(.on) { opacity: .45; }
+  .sample { position: absolute; inset: 0; pointer-events: none; }
+  #toolbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 20;
+             background: rgba(24,24,30,.96); border: 1px solid #3a3a44; border-radius: 12px; padding: 8px 10px; font: 14px 'Segoe UI', sans-serif;
+             box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+  #toolbar b { color: #fff; margin-right: 6px; }
+  #toolbar span { color: #aaa; margin-right: 4px; }
+  #toolbar button { background: #34343d; color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; font: 600 13px 'Segoe UI', sans-serif; cursor: pointer; }
+  #toolbar button:hover { background: #44444f; }
+  #toolbar .saved { color: #5fd38a; min-width: 90px; }
+  #toolbar, #toolbar button { white-space: nowrap; }
+  @media (max-width: 1150px) { #toolbar span:not(.saved), #toolbar b { display: none; } }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div id="goal" class="block" data-key="goal" data-name="Сбор на цель">
+    <div class="gtop"><span class="gtitle"></span><span class="gsum"></span></div>
+    <div class="bar"><div class="fill"></div><div class="pct"></div></div>
+  </div>
+</div>
+<div id="toolbar">
+  <b>Расположение оверлея</b><span>тяните блоки мышью, угол — размер</span>
+  <button data-test="donation">Тест доната</button><button data-test="follow">Тест фоллова</button><button data-test="sub">Тест подписки</button>
+  <button id="reset">Сбросить</button><span class="saved"></span>
+</div>
+<div id="status"></div>
+<script>
+const PAGE_VER = '__PAGE_VER__';
+const EDIT = new URLSearchParams(location.search).has('edit');
+if (EDIT) document.body.classList.add('edit');
+const canvas = document.getElementById('canvas'), goalBox = document.getElementById('goal');
+// блоки оповещений: у каждого своё место, размер и своя очередь
+const ZONES = [
+  ['donations', 'Донаты', 'Ник — 100 ₴', 'сообщение доната'],
+  ['follows', 'Фолловы', 'Ник — новый фолловер!', ''],
+  ['events', 'Подписки, рейды, битсы', 'Ник — подписка!', ''],
+];
+const zoneBox = {};
+for (const [key, name, title, msg] of ZONES) {
+  const el = document.createElement('div');
+  el.id = 'z-' + key; el.className = 'block zone'; el.dataset.key = key; el.dataset.name = name;
+  const [nick, rest] = title.split(' — ');
+  el.innerHTML = `<div class="sample alert" style="animation:none;opacity:.55">
+      <div class="pic"><div style="width:60%;height:80%;border:3px dashed rgba(255,255,255,.5);border-radius:16px;display:grid;place-items:center;font-size:calc(var(--u)*5)">картинка / GIF</div></div>
+      <div class="title"><span class="hl">${nick}</span> — ${rest}</div>${msg ? `<div class="msg">${msg}</div>` : ''}</div>`;
+  canvas.insertBefore(el, goalBox);
+  zoneBox[key] = el;
+}
+const statusEl = document.getElementById('status');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const DEFAULT_LAYOUT = { donations: { x: 560, y: 40, w: 800, h: 520 }, follows: { x: 40, y: 600, w: 520, h: 360 },
+                         events: { x: 1360, y: 600, w: 520, h: 360 }, goal: { x: 660, y: 960, w: 600, h: 90 } };
+let cfg = { volume: 80, duration: 8, scale: 100, layout: DEFAULT_LAYOUT, goal: null };
+let dragging = false;
+
+// ---------- масштаб холста
+function fit() {
+  let k = 1;
+  if (EDIT) k = Math.min((innerWidth - 40) / 1920, (innerHeight - 90) / 1080);
+  else k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  canvas.style.transform = `scale(${k})`;
+  canvas.style.left = EDIT ? ((innerWidth - 1920 * k) / 2) + 'px' : '0';
+  canvas.style.top = EDIT ? '40px' : '0';
+  canvas._k = k;
+}
+addEventListener('resize', fit);
+
+// ---------- расположение
+function place(el, b) {
+  el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = b.w + 'px'; el.style.height = b.h + 'px';
+  // «единица» для шрифтов: оповещения — от высоты блока, сбор — от высоты полосы
+  el.style.setProperty('--u', b.h / 100 + 'px');
+}
+function clampBox(b) {
+  const w = Math.max(80, Math.min(1920, b.w)), h = Math.max(40, Math.min(1080, b.h));
+  return { w, h, x: Math.max(0, Math.min(1920 - w, b.x)), y: Math.max(0, Math.min(1080 - h, b.y)) };
+}
+function applyLayout() {
+  if (dragging) return;
+  const L = { ...DEFAULT_LAYOUT, ...(cfg.layout || {}) };
+  for (const k of Object.keys(DEFAULT_LAYOUT)) {   // старые сохранения могли вылезать за край
+    const el = k === 'goal' ? goalBox : zoneBox[k];
+    if (el) place(el, clampBox(L[k] || DEFAULT_LAYOUT[k]));
+  }
+}
+function readLayout() {
+  const r = el => ({ x: Math.round(parseFloat(el.style.left)), y: Math.round(parseFloat(el.style.top)),
+                     w: Math.round(parseFloat(el.style.width)), h: Math.round(parseFloat(el.style.height)) });
+  const out = { goal: r(goalBox) };
+  for (const k in zoneBox) out[k] = r(zoneBox[k]);
+  return out;
+}
+let saveT = null;
+function saveLayout() {
+  cfg.layout = readLayout();
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    fetch('/layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layout: cfg.layout }) })
+      .then(r => { document.querySelector('.saved').textContent = r.ok ? '✓ сохранено' : 'ошибка'; })
+      .catch(() => { document.querySelector('.saved').textContent = 'нет связи'; });
+  }, 250);
+}
+
+// ---------- перетаскивание (только в редакторе)
+if (EDIT) {
+  for (const el of [...Object.values(zoneBox), goalBox]) {
+    for (const c of ['nw', 'ne', 'sw', 'se']) { const hd = document.createElement('div'); hd.className = 'handle h-' + c; hd.dataset.c = c; el.appendChild(hd); }
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const k = canvas._k, c = e.target.dataset.c || '';
+      const start = { x: e.clientX, y: e.clientY, l: parseFloat(el.style.left), t: parseFloat(el.style.top),
+                      w: parseFloat(el.style.width), h: parseFloat(el.style.height) };
+      dragging = true; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      const move = ev => {
+        let dx = (ev.clientX - start.x) / k, dy = (ev.clientY - start.y) / k;
+        let { l, t, w, h } = start;
+        if (!c) { l += dx; t += dy; }
+        else {
+          if (c.includes('e')) w = start.w + dx;
+          if (c.includes('s')) h = start.h + dy;
+          if (c.includes('w')) { w = start.w - dx; l = start.l + dx; }
+          if (c.includes('n')) { h = start.h - dy; t = start.t + dy; }
+          if (w < 80) { if (c.includes('w')) l -= 80 - w; w = 80; }
+          if (h < 40) { if (c.includes('n')) t -= 40 - h; h = 40; }
+        }
+        if (!ev.altKey) {   // примагничивание к краям и центру холста (Alt — без него)
+          const snap = (v, targets) => { for (const s of targets) if (Math.abs(v - s) < 14) return s; return v; };
+          if (!c) {
+            l = snap(l, [0, 960 - w / 2, 1920 - w]); t = snap(t, [0, 540 - h / 2, 1080 - h]);
+          }
+        }
+        // блок не выходит за холст 1920×1080 (иначе в OBS он обрезается)
+        w = Math.min(w, 1920); h = Math.min(h, 1080);
+        if (c) {
+          if (l < 0) { w += l; l = 0; }
+          if (t < 0) { h += t; t = 0; }
+          w = Math.min(w, 1920 - l); h = Math.min(h, 1080 - t);
+        }
+        l = Math.max(0, Math.min(l, 1920 - w)); t = Math.max(0, Math.min(t, 1080 - h));
+        place(el, { x: l, y: t, w, h });
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
+        el.classList.remove('drag'); dragging = false; saveLayout();
+      };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+    });
+  }
+  document.querySelectorAll('[data-test]').forEach(b => b.onclick = () =>
+    fetch('/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: b.dataset.test }) }));
+  document.getElementById('reset').onclick = () => { cfg.layout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT)); applyLayout(); saveLayout(); };
+}
+
+// ---------- сбор на цель
+function fmt(n) { return Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 0 }); }
+const SIGN = { UAH: '₴', RUB: '₽', USD: '$', EUR: '€', KZT: '₸', BYN: 'Br' };
+function renderGoal(g, bump) {
+  if (!g) return;
+  goalBox.classList.toggle('on', !!g.enabled);
+  const c = /^#[0-9a-f]{6}$/i.test(g.color || '') ? g.color : '#9146ff';
+  const light = '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .5 + 255 * .5).toString(16).padStart(2, '0')).join('');
+  goalBox.style.setProperty('--gc', c);
+  goalBox.style.setProperty('--gc2', light);
+  const pct = g.target > 0 ? Math.min(100, (g.collected / g.target) * 100) : 0;
+  goalBox.querySelector('.gtitle').textContent = g.title || 'Сбор';
+  goalBox.querySelector('.gsum').textContent = `${fmt(g.collected)} / ${fmt(g.target)} ${SIGN[g.currency] || g.currency || ''}`;
+  goalBox.querySelector('.fill').style.width = pct + '%';
+  goalBox.querySelector('.pct').textContent = Math.floor(pct) + '%';
+  if (bump) { goalBox.classList.remove('bump'); void goalBox.offsetWidth; goalBox.classList.add('bump'); }
+}
+
+// ---------- оповещения: у каждого блока своя очередь
+const queues = {}, busy = {};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function showStatus(t, ms = 3000) {
+  statusEl.textContent = t; statusEl.classList.add('show');
+  clearTimeout(showStatus.t); showStatus.t = setTimeout(() => statusEl.classList.remove('show'), ms);
+}
+async function play(a, box) {
+  const sample = box.querySelector('.sample');
+  if (sample) sample.style.visibility = 'hidden';
+  const el = document.createElement('div');
+  el.className = 'alert';
+  if (a.accent) el.style.setProperty('--accent', a.accent);
+  el.innerHTML = (a.image ? `<div class="pic"><img src="${esc(a.image)}"></div>` : '<div class="pic"></div>') +
+    `<div class="title"><span class="hl">${esc(a.title)}</span>${a.line ? ' ' + esc(a.line) : ''}</div>` +
+    (a.message ? `<div class="msg">${esc(a.message)}</div>` : '');
+  const img = el.querySelector('img');
+  if (img && !img.complete) await Promise.race([new Promise(r => { img.onload = img.onerror = r; }), wait(1500)]);
+  box.appendChild(el);
+  let soundEnd = Promise.resolve();
+  const post = (path, id) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {});
+  if (a.sound && a.sound_mode === 'app') {
+    // звук играет сама программа (его ловит захват звука программы в OBS): узнаём длину, не проигрывая
+    const au = new Audio(); au.muted = true; au.preload = 'metadata'; au.src = a.sound;
+    const len = await Promise.race([new Promise(r => { au.onloadedmetadata = () => r(au.duration); au.onerror = () => r(0); }), wait(3000).then(() => 0)]);
+    if (a.id) post('/start', a.id);
+    soundEnd = wait(isFinite(len) && len > 0 ? len * 1000 : 0);
+  } else if (a.sound) {
+    const au = new Audio(a.sound);
+    au.volume = Math.max(0, Math.min(1, (a.volume ?? cfg.volume) / 100));
+    soundEnd = new Promise(r => { au.onended = r; au.onerror = r; });
+    au.play().catch(() => {});
+  }
+  // как только звук доиграл — сообщаем программе: она начнёт озвучку доната, не перебивая звук
+  Promise.race([soundEnd, wait(20000)]).then(() => { if (a.id) post('/played', a.id); });
+  await Promise.all([wait((a.duration || cfg.duration || 8) * 1000), Promise.race([soundEnd, wait(20000)])]);
+  el.classList.add('out');
+  await wait(480);
+  el.remove();
+  if (sample && !(queues[box.dataset.key] || []).length) sample.style.visibility = '';
+}
+async function pump(zone) {
+  if (busy[zone]) return;
+  busy[zone] = true;
+  const q = queues[zone];
+  while (q.length) { try { await play(q.shift(), zoneBox[zone]); } catch (e) {} await wait(400); }
+  busy[zone] = false;
+}
+
+// ---------- связь с программой
+function connect() {
+  const es = new EventSource('/events');
+  es.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'hello' || m.type === 'cfg') {
+      // программа обновила оверлей — перезагружаемся, чтобы OBS не показывал старую версию
+      if (m.cfg.ver && PAGE_VER !== '__PAGE' + '_VER__' && m.cfg.ver !== PAGE_VER) { location.reload(); return; }
+      cfg = { ...cfg, ...m.cfg }; applyLayout(); renderGoal(cfg.goal);
+      if (m.type === 'hello') showStatus(EDIT ? 'Редактор подключён — изменения сразу видны в OBS' : 'StreamChat подключён');
+    } else if (m.type === 'goal') { const up = cfg.goal && m.goal.collected > cfg.goal.collected; cfg.goal = m.goal; renderGoal(m.goal, up); }
+    else if (m.type === 'alert') {
+      const zone = zoneBox[m.zone] ? m.zone : (m.event === 'donation' ? 'donations' : m.event === 'follow' ? 'follows' : 'events');
+      (queues[zone] = queues[zone] || []).push(m); pump(zone);
+    }
+  };
+  es.onerror = () => showStatus('Нет связи с программой StreamChat — переподключаюсь…', 4000);
+}
+fit(); applyLayout(); connect();
+</script>
+</body>
+</html>
