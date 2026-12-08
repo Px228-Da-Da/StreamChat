@@ -34,7 +34,7 @@ fn defaults() -> Value {
         },
         "stats": {"position": "top", "viewers": true, "uptime": true, "followers": true},
         "ui": {"font_size": 13, "always_on_top": false, "show_time": false, "max_messages": 300, "geometry": null},
-        "chat": {"first_highlight": true, "first_sound": true, "first_greet": ""},
+        "chat": {"distinct_colors": true, "first_highlight": true, "first_sound": true, "first_greet": ""},
         "da": {"client_id": "", "token": "", "show": true, "tts": true},
         "dk": {"token": ""},
         "notes": {}

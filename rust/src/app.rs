@@ -356,6 +356,8 @@ impl App {
         if self.slow_tick.elapsed() > Duration::from_secs(1) {
             self.slow_tick = Instant::now();
             self.cfg.lock().unwrap().flush();
+            let distinct = self.cfg.lock().unwrap().bool("chat.distinct_colors");
+            crate::chat::DISTINCT_COLORS.store(distinct, std::sync::atomic::Ordering::Relaxed);
             self.ann_st.panel_open = matches!(self.panel, Panel::Settings(Tab::Announce));
             if !self.ann_st.panel_open {
                 self.ann_st.step_init = false; // в следующий раз снова откроется первый недоделанный шаг
@@ -385,6 +387,14 @@ impl App {
                 }
             }
             self.ctx.request_repaint_after(Duration::from_secs_f32(1.0 / n.max(1) as f32));
+            // STREAMCHAT_PANELFLIP=1 — с 6-й по 9-ю секунду открыты длинные настройки озвучки (проверка, что лента остаётся внизу)
+            if std::env::var("STREAMCHAT_PANELFLIP").is_ok() {
+                let t = self.flood_t0.elapsed().as_secs_f32();
+                let want = if (6.0..9.0).contains(&t) { Panel::Settings(Tab::Tts) } else { Panel::None };
+                if self.panel != want {
+                    self.panel = want;
+                }
+            }
         }
         // STREAMCHAT_DEMO=1 — образцы сообщений для проверки отрисовки (когда в чате тихо)
         if !self.badges.is_empty() && std::env::var("STREAMCHAT_DEMO").is_ok() && !self.feed.iter().any(|i| matches!(i, Item::Event(_))) {

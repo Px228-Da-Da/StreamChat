@@ -1,4 +1,4 @@
-//! Кто сейчас в чате: владелец, модераторы, VIP, зрители (Helix /chat/chatters — свой канал или если вы модератор).
+﻿//! Кто сейчас в чате: владелец, модераторы, VIP, зрители (Helix /chat/chatters — свой канал или если вы модератор).
 
 use crate::app::{App, CardUser};
 use crate::ui::*;
@@ -129,7 +129,7 @@ pub fn chatters_panel(app: &mut App, ui: &mut Ui) {
             ui.add_space(10.0);
             ui.label(RichText::new(format!("{} · {}", title.to_uppercase(), shown.len())).font(bold(12.0)).color(DIM));
             for (login, name) in shown {
-                let color = crate::chat::name_color(login, "");
+                let color = crate::chat::name_color_peek(login, "");
                 let note = app.cfg.lock().unwrap().str(&format!("notes.{login}"));
                 let r = ui.horizontal(|ui| {
                     let r = ui.add(egui::Label::new(RichText::new(name).font(bold(14.5)).color(color)).sense(egui::Sense::click()));

@@ -277,7 +277,9 @@ fn feed(app: &mut App, ui: &mut Ui, fs: f32) {
     let mut open: Option<CardUser> = None;
     let mut toggle_filtered: Option<usize> = None;
     let stick = std::mem::replace(&mut app.scroll_to_bottom, false);
-    let area = egui::ScrollArea::vertical().auto_shrink([false, false]).stick_to_bottom(true).animated(false);
+    // своё id: иначе панели «Зрители»/«Название»/настройки, открытые на этом же месте, делят с лентой
+    // положение прокрутки — после их закрытия чат оказывался в самом верху
+    let area = egui::ScrollArea::vertical().id_salt("feed_scroll").auto_shrink([false, false]).stick_to_bottom(true).animated(false);
     // ширина изменилась — высоты сообщений пересчитаются по мере показа
     let width_id = Id::new("feed_width");
     let w_now = ui.available_width();
@@ -1069,6 +1071,7 @@ fn settings_window(app: &mut App, ui: &mut Ui) {
             }
         });
         toggle_row(app, ui, "ui.show_time", "Показывать время сообщений", "");
+        toggle_row(app, ui, "chat.distinct_colors", "Разные цвета похожим никам", "если у собеседников почти одинаковый цвет в Twitch, одному дадим другой");
         let mut stats_on = app.cfg.lock().unwrap().str("stats.position") == "top";
         row(ui, "Панель статистики", "зрители, время эфира, фолловеры", |ui| {
             if toggle(ui, &mut stats_on).changed() {

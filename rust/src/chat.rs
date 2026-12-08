@@ -124,7 +124,85 @@ pub fn hex_color(s: &str) -> Option<Color32> {
 }
 
 /// Цвет ника: из Twitch или по хешу ника; тёмные цвета осветляем, чтобы читались на тёмном фоне.
+/// «Разные цвета похожим никам» (настройка chat.distinct_colors, по умолчанию включена).
+pub static DISTINCT_COLORS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// Яркие, хорошо читаемые на тёмном фоне цвета, разнесённые по кругу оттенков — из них берём замену.
+const DISTINCT: [&str; 18] = [
+    "#FF5C5C", "#FF8A3D", "#FFC23D", "#E6E65C", "#9BE05C", "#3DDC84", "#2EC4B6", "#3DD6F5", "#4DA3FF",
+    "#7C8CFF", "#B784FF", "#E07CFF", "#FF6FC8", "#FF7F9E", "#C9A27C", "#8FD3B6", "#A0B4FF", "#FFB0A0",
+];
+
+/// Кто недавно писал и какой цвет ему выдан (на время работы программы).
+#[derive(Default)]
+struct ColorBook {
+    given: HashMap<String, Color32>,
+    recent: std::collections::VecDeque<String>,
+}
+
+static BOOK: std::sync::LazyLock<std::sync::Mutex<ColorBook>> = std::sync::LazyLock::new(Default::default);
+
+/// Насколько цвета различимы глазом («redmean» — дешёвое приближение восприятия).
+fn color_dist(a: Color32, b: Color32) -> f32 {
+    let rm = (a.r() as f32 + b.r() as f32) / 2.0;
+    let (dr, dg, db) = (a.r() as f32 - b.r() as f32, a.g() as f32 - b.g() as f32, a.b() as f32 - b.b() as f32);
+    ((2.0 + rm / 256.0) * dr * dr + 4.0 * dg * dg + (2.0 + (255.0 - rm) / 256.0) * db * db).sqrt()
+}
+
+const TOO_CLOSE: f32 = 100.0;
+const RECENT: usize = 16;
+
+/// Цвет ника в чате. Свой цвет из Twitch остаётся, но если он почти такой же, как у кого-то
+/// из недавно писавших, — выдаём заметно другой (и он сохраняется за зрителем до перезапуска).
 pub fn name_color(login: &str, tag: &str) -> Color32 {
+    let base = base_color(login, tag);
+    if login.is_empty() || !DISTINCT_COLORS.load(std::sync::atomic::Ordering::Relaxed) {
+        return base;
+    }
+    let key = login.to_lowercase();
+    let mut b = BOOK.lock().unwrap();
+    b.recent.retain(|l| *l != key);
+    let c = match b.given.get(&key).copied() {
+        Some(c) => c,
+        None => {
+            let others: Vec<Color32> = b.recent.iter().filter_map(|l| b.given.get(l).copied()).collect();
+            let clash = |c: Color32| others.iter().any(|o| color_dist(c, *o) < TOO_CLOSE);
+            let c = if !clash(base) {
+                base
+            } else {
+                // из запасных — самый непохожий на всех недавних; при равенстве — по нику, чтобы было стабильно
+                let h = key.bytes().fold(0u32, |a, x| a.wrapping_mul(31).wrapping_add(x as u32)) as usize;
+                (0..DISTINCT.len())
+                    .map(|i| hex_color(DISTINCT[(i + h) % DISTINCT.len()]).unwrap())
+                    .max_by(|x, y| {
+                        let m = |c: &Color32| others.iter().map(|o| color_dist(*c, *o)).fold(f32::MAX, f32::min);
+                        m(x).partial_cmp(&m(y)).unwrap_or(std::cmp::Ordering::Equal)
+                    })
+                    .unwrap_or(base)
+            };
+            if b.given.len() > 5000 {
+                b.given.clear();
+            }
+            b.given.insert(key.clone(), c);
+            c
+        }
+    };
+    b.recent.push_front(key);
+    b.recent.truncate(RECENT);
+    c
+}
+
+/// Цвет для списков (зрители в чате): выданный ранее, если есть, иначе обычный — ничего не запоминает.
+pub fn name_color_peek(login: &str, tag: &str) -> Color32 {
+    if DISTINCT_COLORS.load(std::sync::atomic::Ordering::Relaxed) {
+        if let Some(c) = BOOK.lock().unwrap().given.get(&login.to_lowercase()) {
+            return *c;
+        }
+    }
+    base_color(login, tag)
+}
+
+fn base_color(login: &str, tag: &str) -> Color32 {
     let c = hex_color(tag).unwrap_or_else(|| {
         let h = login.bytes().fold(0u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32));
         hex_color(PALETTE[(h as usize) % PALETTE.len()]).unwrap()
@@ -165,5 +243,21 @@ mod tests {
         let p = split_emotes("Kappa привет Kappa", "25:0-4,13-17");
         assert_eq!(p.len(), 3);
         assert!(matches!(&p[1], Part::Text(t) if t == " привет "));
+    }
+}
+
+#[cfg(test)]
+mod color_tests {
+    use super::*;
+
+    #[test]
+    fn similar_colors_get_separated() {
+        let a = name_color("ctest_pohjoinen", "#FF7F50");
+        let b = name_color("ctest_yapiiii", "#FF7F50");
+        assert_eq!(a, hex_color("#FF7F50").unwrap(), "первый оставляет свой цвет");
+        assert!(color_dist(a, b) >= TOO_CLOSE, "второму выдан заметно другой цвет");
+        assert_eq!(name_color("ctest_yapiiii", "#FF7F50"), b, "цвет стабилен");
+        let c = name_color("ctest_blue", "#1E90FF");
+        assert_eq!(c, hex_color("#1E90FF").unwrap(), "непохожий цвет не трогаем");
     }
 }
